@@ -9,6 +9,9 @@ class ReservaApiTests(APITestCase):
         self.lab = Laboratorio.objects.create(
             nome='Lab Teste', bloco='A', capacidade=10
         )
+        self.lab2 = Laboratorio.objects.create(
+            nome='Lab Teste2', bloco='B', capacidade=20
+        )
         self.amanha = date.today() + timedelta(days=1)
         Reserva.objects.create(
             laboratorio=self.lab,
@@ -31,22 +34,34 @@ class ReservaApiTests(APITestCase):
         dados.update(extra)
         return dados
 
+    def payload_2(self, inicio, fim, **extra):
+        dados = {
+            'laboratorio': self.lab2.id,
+            'responsavel': 'Monique',
+            'finalidade': 'Revisão pré-exame',
+            'data': self.amanha.isoformat(),
+            'hora_inicio': inicio,
+            'hora_fim': fim,
+        }
+        dados.update(extra)
+        return dados
+
     def test_cria_reserva_sem_conflito(self):
         resposta = self.client.post(
-            'api/reservas/', self.payload('10:00', '11:00')
+            '/api/reservas/', self.payload('10:00', '11:00')
         )
         self.assertEqual(resposta.status_code, 201)
 
     def test_bloqueia_sobreposicao(self):
         resposta = self.client.post(
-            'api/reservas/', self.payload('09:30', '11:00')
+            '/api/reservas/', self.payload('09:30', '11:00')
         )
         self.assertEqual(resposta.status_code, 400)
         self.assertIn('non_field_errors', resposta.data)
 
     def test_bloqueia_fim_antes_do_inicio(self):
         resposta = self.client.post(
-            'api/reservas/', self.payload('11:00', '10:00')
+            '/api/reservas/', self.payload('11:00', '10:00')
         )
         self.assertEqual(resposta.status_code, 400)
         self.assertIn('hora_fim', resposta.data)
@@ -54,7 +69,7 @@ class ReservaApiTests(APITestCase):
     def test_bloqueia_data_passada(self):
         ontem = (date.today() - timedelta(days=1)).isoformat()
         resposta = self.client.post(
-            'api/reservas/', self.payload('10:00', '11:00', data=ontem)
+            '/api/reservas/', self.payload('10:00', '11:00', data=ontem)
         )
         self.assertEqual(resposta.status_code, 400)
         self.assertIn('data', resposta.data)
@@ -70,3 +85,17 @@ class ReservaApiTests(APITestCase):
         outro = Laboratorio.objects.create(nome='Outro', bloco='B', capacidade=5)
         resposta = self.client.get(f'/api/reservas/?laboratorio={outro.id}')
         self.assertEqual(len(resposta.data), 0)
+
+    # Testes feitos a partir da Seção "Sua vez"
+    def test_bloqueia_nova_sobreposicao(self):
+        resposta = self.client.post(
+            '/api/reservas/', self.payload('07:00', '11:00')
+        )
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn('non_field_errors', resposta.data)
+
+    def test_mesmo_horario_outro_laboratorio(self):
+        resposta = self.client.post(
+            '/api/reservas/', self.payload_2('08:00', '10:00')
+        )
+        self.assertEqual(resposta.status_code, 201)

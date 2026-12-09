@@ -17,3 +17,14 @@ export function listarLaboratorios() {
 export function buscarLaboratorio(id) {
     return requisitar(`/laboratorios/${id}/`)
 }
+
+export function listarRservas({ laboratorio, data } = {}) {
+    const filtros = new URLSearchParams();
+    if (laboratorio) filtros.set('laboratorio', laboratorio);
+    if (data) filtros.set('data', data);
+    return requisitar(`/reservas/?${filtros}`)
+}
+
+export function buscarReservas(id) {
+    return requisitar(`/reservas/${id}/`)
+}

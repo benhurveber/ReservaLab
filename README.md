@@ -18,7 +18,7 @@ O navegador conversa apenas com o Next.js (porta 3000). Quem conversa com o Djan
 ## Estrutura do projeto
 
 ```
-reservalab/
+ReservaLab/
 ├── backend/     # Django + DRF
 └── frontend/    # Next.js + Tailwind CSS
 ```
@@ -30,8 +30,8 @@ São necessários **dois terminais**: um para o back-end e outro para o front-en
 ### 1. Clonar o repositório
 
 ```bash
-git clone <URL-DO-REPOSITORIO>
-cd reservalab
+git clone https://github.com/benhurveber/ReservaLab.git
+cd ReservaLab
 ```
 
 ### 2. Back-end (Django)
@@ -43,17 +43,17 @@ cd backend
 **Criar e ativar o ambiente virtual**
 
 ```bash
-python -m venv .venv
+python -m venv venv
 ```
 
 Ativar:
 
 ```bash
 # Windows (PowerShell)
-.venv\Scripts\activate
+venv\Scripts\activate
 
 # Linux / macOS
-source .venv/bin/activate
+source venv/bin/activate
 ```
 
 > No Windows, se o PowerShell bloquear a ativação, execute uma vez:
@@ -105,11 +105,7 @@ npm run dev
 
 Acesse http://localhost:3000.
 
-> O front-end procura a API em `http://127.0.0.1:8000/api` por padrão. Se o Django estiver em outro endereço, crie o arquivo `frontend/.env.local` com:
->
-> ```
-> API_URL=http://127.0.0.1:8000/api
-> ```
+> O front-end procura a API em `http://127.0.0.1:8000/api` por padrão.
 
 ## Testes automatizados (back-end)
 
@@ -144,13 +140,6 @@ npm run build
 | PUT/PATCH | `/api/reservas/<id>/` | Edita uma reserva |
 | DELETE | `/api/reservas/<id>/` | Cancela uma reserva |
 
-## Problemas comuns
-
-- **A tela do front-end mostra "Não foi possível carregar os dados":** o Django não está rodando. Inicie o `runserver` e clique em "Tentar novamente".
-- **A lista de laboratórios está vazia:** a fixture não foi carregada. Rode `python manage.py loaddata laboratorios`.
-- **`python` ou `pip` não encontrados:** confirme que o ambiente virtual está ativo (o prompt mostra `(.venv)`).
-- **Erro de versão do Node:** verifique com `node --version` (mínimo 20.9).
-
 ## Autor
 
-<Seu nome> · IFRS Campus Restinga · Tecnologia em Análise e Desenvolvimento de Sistemas
+Ben-hur Veber · IFRS Campus Restinga · Desenvolvimento de Sistemas I

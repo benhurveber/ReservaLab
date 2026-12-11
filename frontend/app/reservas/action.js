@@ -23,7 +23,7 @@ async function enviar(caminho, metodo, dados) {
         body: JSON.stringify(dados),
     })
 
-    if (resposta === 400) {
+    if (resposta.status === 400) {
         return { erros: await resposta.json(), dados }
     }
     if (!resposta.ok) {
@@ -49,4 +49,19 @@ export async function criarReserva(estadoAnterior, formData) {
 
     revalidatePath(`/laboratorios/${dados.laboratorio}`)
     redirect(`/laboratorios/${dados.laboratorio}`)
+}
+
+export async function atualizarReserva(id, estadoAnterior, formData) {
+    const dados = lerFormulario(formData)
+
+    const falha = await enviar(`/reservas/${id}/`, "PUT", dados)
+    if (falha) return falha;
+
+    revalidatePath(`/laboratorios/${dados.laboratorio}`)
+    redirect(`/laboratorios/${dados.laboratorio}`)
+}
+
+export async function excluirReserva(id, laboratorioId) {
+    await fetch(`${API_URL}/reservas/${id}/`, { method: "DELETE" })
+    revalidatePath(`/laboratorios/${laboratorioId}`)
 }

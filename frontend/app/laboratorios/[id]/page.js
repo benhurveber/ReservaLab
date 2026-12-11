@@ -1,8 +1,9 @@
-import { buscarLaboratorio, listarRservas } from "@/lib/api"
+import { buscarLaboratorio, listarReservas } from "@/lib/api"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import Form from 'next/form'
 import { formatarData, formatarHora } from "@/lib/formatos"
+import BotaoExcluir from "@/components/BotaoExcluir"
 
 export default async function AgendaLaboratorio({ params, searchParams }) {
     const { id } = await params
@@ -10,7 +11,7 @@ export default async function AgendaLaboratorio({ params, searchParams }) {
 
     const [laboratorio, reservas] = await Promise.all([
         buscarLaboratorio(id),
-        listarRservas({ laboratorio: id, data })
+        listarReservas({ laboratorio: id, data })
     ])
 
     if (!laboratorio) notFound();
@@ -91,6 +92,13 @@ export default async function AgendaLaboratorio({ params, searchParams }) {
                                                 {reserva.responsavel}
                                             </p>
                                         </div>
+                                        <Link
+                                            href={`/reservas/${reserva.id}/editar`}
+                                            className="text-sm font-medium text-blue-700 hover:underline"
+                                        >
+                                            Editar
+                                        </Link>
+                                        <BotaoExcluir id={reserva.id} laboratorio={laboratorio.id} />
                                     </li>
                                 ))}
                             </ul>

@@ -1,0 +1,35 @@
+import { buscarReserva, listarLaboratorios } from "@/lib/api"
+import { notFound } from "next/navigation"
+import { atualizarReserva } from "../../action";
+import { formatarHora } from "@/lib/formatos";
+import ReservaForm from "@/components/ReservaForm";
+
+export default async function EditarReserva({ params }) {
+    const { id } = await params
+    const [reserva, laboratorios] = await Promise.all([
+        buscarReserva(id),
+        listarLaboratorios()
+    ])
+
+    if(!reserva) notFound();
+
+    const acao = atualizarReserva.bind(null, reserva.id)
+
+    const valoresIniciais = {
+        ...reserva,
+        hora_inicio: formatarHora(reserva.hora_inicio),
+        hora_fim: formatarHora(reserva.hora_fim)
+    }
+
+    return (
+        <section className="mx-auto max-w-2xl">
+            <h1 className="mb-6 text-2xl font-bold text-blue-900">Editar reserva</h1>
+            <ReservaForm
+                acao={acao}
+                laboratorios={laboratorios}
+                valoresIniciais={valoresIniciais}
+                textoBotao="Salvar alterações"
+            />
+        </section>
+    )
+}

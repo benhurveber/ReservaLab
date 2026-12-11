@@ -16,8 +16,30 @@ function lerFormulario(formData) {
     }
 }
 
+async function enviar(caminho, metodo, dados) {
+    const resposta = await fetch(`${API_URL}${caminho}`, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados),
+    })
+
+    if (resposta === 400) {
+        return { erros: await resposta.json(), dados }
+    }
+    if (!resposta.ok) {
+        return {
+            erros: { non_field_errors: ['Erro inesperado na API. Tente novamente.']},
+            dados
+        }
+    }
+    return null
+}
+
 export async function criarReserva(estadoAnterior, formData) {
     const dados = lerFormulario(formData)
+
+    const falha = await enviar("/reservas/", "POST", dados)
+    if (falha) return falha;
 
     await fetch (`${API_URL}/reservas/`, {
         method: 'POST',
